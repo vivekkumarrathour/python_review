@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Book {{ professional.user.username }} - Urbano Services{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card p-4 shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-4 border-bottom pb-3">
+                        <div class="professional-avatar me-3 shadow-sm rounded-circle">{{
+                            professional.user.username|make_list|first|upper }}</div>
+                        <div>
+                            <h3 class="fw-bold m-0">Confirm Booking</h3>
+                            <span class="text-muted">with {{
+                                professional.user.get_full_name|default:professional.user.username }} (${{
+                                professional.hourly_rate }}/hr)</span>
+                        </div>
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% for field in form %}
+                        <div class="mb-4">
+                            <label for="{{ field.id_for_label }}" class="form-label fw-bold text-dark">{{ field.label
+                                }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                            <div class="form-text small text-muted mt-1">{{ field.help_text }}</div>
+                            {% endif %}
+                            {% for error in field.errors %}
+                            <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endfor %}
+
+                        <div class="bg-light p-3 rounded mb-4">
+                            <h6 class="fw-bold mb-2">Booking Policy</h6>
+                            <p class="small text-muted mb-0">Your request will be sent to the professional for approval.
+                                You'll be notified once they confirm or decline the booking.</p>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'professional_detail' professional.id %}"
+                                class="btn btn-light px-4">Cancel</a>
+                            <button type="submit" class="btn btn-primary px-5 shadow-sm">Confirm Booking
+                                Request</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

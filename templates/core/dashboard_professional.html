@@ -1,0 +1,109 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Professional Dashboard - Urbano Services{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5 align-items-center">
+        <div class="col-md-8">
+            <h2 class="fw-bold mb-1">Professional Dashboard</h2>
+            <p class="text-muted mb-0">Manage your jobs and profile.</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <a href="{% url 'update_profile' %}" class="btn btn-outline-primary px-4 shadow-sm">
+                <i class="bi bi-pencil me-2"></i>Edit Profile
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats section -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white p-4 h-100">
+                <h6 class="text-white-50 text-uppercase tracking-wide mb-1">Avg Rating</h6>
+                <div class="d-flex align-items-center">
+                    <h2 class="fw-bold m-0 me-2">{{ profile.average_rating|floatformat:1 }}</h2>
+                    <i class="bi bi-star-fill text-warning"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-white p-4 h-100 border-0 shadow-sm">
+                <h6 class="text-muted text-uppercase tracking-wide mb-1">Total Bookings</h6>
+                <h2 class="fw-bold m-0 text-dark">{{ bookings.count }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-white p-4 h-100 border-0 shadow-sm">
+                <h6 class="text-muted text-uppercase tracking-wide mb-1">Verified Status</h6>
+                {% if profile.is_verified %}
+                <h2 class="fw-bold m-0 text-success"><i class="bi bi-check-circle me-2"></i>Verified</h2>
+                {% else %}
+                <h2 class="fw-bold m-0 text-secondary"><i class="bi bi-hourglass-split me-2"></i>Pending</h2>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold m-0">Recent Booking Requests</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Client</th>
+                            <th>Date Requested</th>
+                            <th>Notes</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td class="ps-4 fw-medium text-dark">{{
+                                booking.user.get_full_name|default:booking.user.username }}</td>
+                            <td>{{ booking.date_requested|date:"M d, Y h:i A" }}</td>
+                            <td class="text-muted text-truncate" style="max-width: 200px;">{{ booking.notes|default:"-"
+                                }}</td>
+                            <td>
+                                <span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display
+                                    }}</span>
+                            </td>
+                            <td class="text-end pe-4">
+                                {% if booking.status == 'PENDING' %}
+                                <a href="{% url 'change_booking_status' booking.id 'CONFIRMED' %}"
+                                    class="btn btn-sm btn-success shadow-sm text-white">Accept</a>
+                                <a href="{% url 'change_booking_status' booking.id 'CANCELLED' %}"
+                                    class="btn btn-sm btn-danger shadow-sm text-white ms-1">Decline</a>
+                                {% elif booking.status == 'CONFIRMED' %}
+                                <a href="{% url 'change_booking_status' booking.id 'COMPLETED' %}"
+                                    class="btn btn-sm btn-primary shadow-sm">Mark Completed</a>
+                                {% elif booking.status == 'COMPLETED' %}
+                                <span class="text-success small fw-medium"><i
+                                        class="bi bi-check2-all me-1"></i>Completed</span>
+                                {% else %}
+                                <span class="text-muted small fw-medium">Cancelled</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="bi bi-clipboard-x fs-2 d-block mb-3"></i>
+                                <h5>No booking requests yet.</h5>
+                                <p class="mb-0">Make sure your profile is updated and verified to attract more clients.
+                                </p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

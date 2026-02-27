@@ -1,0 +1,95 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ professional.user.get_full_name|default:professional.user.username }} - Urbano Services{% endblock
+%}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Professional Info -->
+        <div class="col-md-8">
+            <div class="card p-4 mb-4">
+                <div class="d-flex flex-column flex-sm-row mb-4">
+                    <div class="professional-avatar mb-3 mb-sm-0 me-sm-4"
+                        style="width: 100px; height: 100px; font-size: 2.5rem;">
+                        {{ professional.user.username|make_list|first|upper }}
+                    </div>
+                    <div>
+                        <h2 class="mb-1 fw-bold">{{ professional.user.get_full_name|default:professional.user.username
+                            }}</h2>
+                        <h5 class="text-primary mb-2">{{ professional.service_category.name }}</h5>
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="rating-badge me-3"><i class="bi bi-star-fill"></i> {{
+                                professional.average_rating|floatformat:1 }}</span>
+                            <span class="text-muted"><i class="bi bi-briefcase me-1"></i> {{
+                                professional.experience_years }} years experience</span>
+                            {% if professional.is_verified %}
+                            <span class="badge bg-success ms-3"><i class="bi bi-patch-check me-1"></i> Verified</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <h4 class="fw-bold mb-3">About</h4>
+                <p class="text-muted" style="line-height: 1.6;">{{ professional.bio|default:"This professional hasn't
+                    provided a bio yet." }}</p>
+            </div>
+
+            <!-- Reviews Section -->
+            <div class="card p-4">
+                <h4 class="fw-bold mb-4">Reviews</h4>
+                {% for review in reviews %}
+                <div class="mb-4 pb-4 border-bottom position-relative">
+                    <div class="d-flex justify-content-between mb-2">
+                        <h6 class="fw-bold m-0">{{ review.booking.user.username }}</h6>
+                        <span class="text-muted small">{{ review.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="text-warning mb-2">
+                        {% for i in "12345"|make_list %}
+                        {% if forloop.counter <= review.rating %} <i class="bi bi-star-fill"></i>
+                            {% else %}
+                            <i class="bi bi-star"></i>
+                            {% endif %}
+                            {% endfor %}
+                    </div>
+                    <p class="text-muted m-0">{{ review.comment }}</p>
+                </div>
+                {% empty %}
+                <div class="text-center py-4 bg-light rounded text-muted">
+                    <i class="bi bi-chat-square-text fs-2 mb-2"></i>
+                    <p class="m-0">No reviews yet for this professional.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Booking Sidebar -->
+        <div class="col-md-4">
+            <div class="card p-4 position-sticky" style="top: 100px;">
+                <h4 class="fw-bold mb-3">Hire Me</h4>
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                    <span class="text-muted">Hourly Rate</span>
+                    <h3 class="fw-bold m-0 text-primary">${{ professional.hourly_rate }}</h3>
+                </div>
+
+                {% if user.is_authenticated %}
+                {% if user.role == "USER" %}
+                <a href="{% url 'create_booking' professional.id %}"
+                    class="btn btn-primary btn-lg w-100 fw-bold shadow-sm">
+                    Request Booking
+                </a>
+                <p class="text-center text-muted small mt-3">You will not be charged yet.</p>
+                {% else %}
+                <div class="alert alert-info py-2">Professionals cannot book services.</div>
+                {% endif %}
+                {% else %}
+                <a href="{% url 'login' %}?next={% url 'create_booking' professional.id %}"
+                    class="btn btn-primary btn-lg w-100 fw-bold">
+                    Log in to Book
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

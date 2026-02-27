@@ -1,0 +1,83 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Professionals - Urbano Services{% endblock %}
+
+{% block content %}
+<div class="bg-primary text-white py-4 mb-4">
+    <div class="container">
+        <h2 class="mb-0 fw-bold">
+            {% if current_category %}{{ current_category.name }} Professionals{% else %}All Professionals{% endif %}
+        </h2>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row">
+        <!-- Sidebar Filters -->
+        <div class="col-md-3 mb-4">
+            <div class="card">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold mb-3">Categories</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <a href="{% url 'professional_list' %}"
+                                class="text-decoration-none {% if not current_category %}fw-bold text-primary{% else %}text-muted{% endif %}">
+                                All Services
+                            </a>
+                        </li>
+                        {% for category in categories %}
+                        <li class="mb-2">
+                            <a href="{% url 'professional_list' %}?category={{ category.id }}"
+                                class="text-decoration-none {% if current_category.id == category.id %}fw-bold text-primary{% else %}text-muted{% endif %}">
+                                {{ category.name }}
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Professionals Grid -->
+        <div class="col-md-9">
+            <div class="row g-4">
+                {% for pro in professionals %}
+                <div class="col-md-6 col-lg-6">
+                    <div class="card professional-card h-100 p-3">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="professional-avatar">{{ pro.user.username|make_list|first|upper }}</div>
+                            <div>
+                                <h5 class="mb-0 fw-bold">{{ pro.user.get_full_name|default:pro.user.username }}</h5>
+                                <span class="text-muted small">{{ pro.service_category.name }}</span>
+                                {% if pro.is_verified %}
+                                <i class="bi bi-patch-check-fill text-primary ms-1" title="Verified Professional"></i>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <p class="text-muted mb-4">{{ pro.bio|default:"No bio provided."|truncatechars:100 }}</p>
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <span class="rating-badge"><i class="bi bi-star-fill"></i> {{
+                                    pro.average_rating|floatformat:1 }}</span>
+                                <span class="text-muted small ms-2">({{ pro.bookings.count }} jobs)</span>
+                            </div>
+                            <span class="fw-bold fs-5">${{ pro.hourly_rate }}/hr</span>
+                        </div>
+
+                        <a href="{% url 'professional_detail' pro.id %}" class="btn btn-outline-primary w-100">View
+                            Profile</a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 py-5 text-center bg-white rounded shadow-sm">
+                    <i class="bi bi-search text-muted fs-1 mb-3"></i>
+                    <h4 class="text-muted">No professionals found in this category.</h4>
+                    <a href="{% url 'professional_list' %}" class="btn btn-primary mt-3">View all professionals</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
